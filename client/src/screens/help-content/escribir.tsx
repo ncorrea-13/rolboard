@@ -1,12 +1,12 @@
-import { Callout, CalloutTypes, Code } from "../../components/HelpBlocks";
+import { Callout, Code } from "../../components/HelpBlocks";
 import { MarkdownText } from "../../components/MarkdownText";
 import type { BilingualPage } from "./shared";
 import { ES_CALLOUT, EN_CALLOUT, ES_TABLE, EN_TABLE } from "./shared";
 
-export const herramientas: BilingualPage = {
+export const escribir: BilingualPage = {
   es: {
-    id: "herramientas",
-    title: "Herramientas",
+    id: "escribir",
+    title: "Escribir y buscar",
     summary: "Búsqueda, imágenes y formato de texto.",
     sections: [
       {
@@ -15,11 +15,11 @@ export const herramientas: BilingualPage = {
         body: (
           <>
             <p>
-              La lupa de la barra lateral abre la búsqueda en toda la campaña:
-              NPCs, jugadores, ubicaciones, facciones, arcos, misiones,
-              sesiones, encuentros, lore, secretos, notas, objetos, monedas y
-              eventos de la línea de tiempo. Desde cualquier pantalla también la
-              abres con <kbd>Ctrl</kbd> + <kbd>K</kbd>.
+              La lupa de la barra lateral busca en toda la campaña: NPCs,
+              jugadores, ubicaciones, facciones, arcos, misiones, sesiones,
+              encuentros, lore, secretos, notas, objetos, monedas y eventos de
+              la línea de tiempo. Desde cualquier pantalla también se abre con{" "}
+              <kbd>Ctrl</kbd> + <kbd>K</kbd>.
             </p>
             <p>
               Escribe, muévete entre los resultados con las flechas y confirma
@@ -36,27 +36,30 @@ export const herramientas: BilingualPage = {
             <p>
               NPCs, jugadores, ubicaciones, facciones, objetos, arcos, lore y
               misiones admiten una imagen. Súbela desde el editor con{" "}
-              <em>Subir imagen</em>. Si la entidad es nueva, se guarda al
-              crearla.
+              <em>Subir imagen</em>. Si la entidad es nueva, la imagen se guarda
+              al crear la entidad.
             </p>
             <ul>
               <li>Formatos PNG y JPEG, hasta 5 MiB.</li>
-              <li>Las muy grandes se reducen a 1600 px antes de subir.</li>
               <li>
-                Sin imagen se muestran las iniciales con el color del tipo.
+                Las imágenes muy grandes se reducen a 1600 px antes de subirse.
+              </li>
+              <li>
+                Sin imagen, la ficha muestra las iniciales con el color de su
+                tipo.
               </li>
             </ul>
           </>
         ),
       },
       {
-        id: "markdown",
-        title: "Markdown en cinco minutos",
+        id: "formato",
+        title: "Formato de texto",
         body: (
           <>
             <p>
-              Markdown es texto con unos pocos símbolos que le dan formato. Los
-              más usados:
+              Los campos que dicen <em>(admite Markdown)</em> aceptan formato.
+              Escribe el símbolo y ve el resultado.
             </p>
             <table>
               <thead>
@@ -71,8 +74,7 @@ export const herramientas: BilingualPage = {
                     <code>## Título</code>
                   </td>
                   <td>
-                    <strong>Un encabezado</strong> (más <code>#</code>, más
-                    chico)
+                    Un encabezado. Más <code>#</code>, más chico.
                   </td>
                 </tr>
                 <tr>
@@ -132,44 +134,15 @@ export const herramientas: BilingualPage = {
               </tbody>
             </table>
             <p>Deja una línea en blanco entre párrafos.</p>
-          </>
-        ),
-      },
-      {
-        id: "formato",
-        title: "Avisos",
-        body: (
-          <>
             <p>
-              Los campos que dicen <em>(admite Markdown)</em> aceptan texto con
-              formato. Para destacar algo, usa un aviso al estilo Obsidian:
+              Para destacar algo, usa un aviso al estilo Obsidian. Escribe{" "}
+              <code>{"> [!TIPO] Título"}</code> y el texto debajo, así:
             </p>
             <Code>{ES_CALLOUT}</Code>
             <Callout kind="note" title="Nota">
               Una nota informativa.
             </Callout>
-            <Callout kind="warning" title="Título propio">
-              Algo que no hay que olvidar.
-            </Callout>
-            <p>
-              Tipos disponibles (los mismos de Obsidian, sin distinguir
-              mayúsculas):
-            </p>
-            <CalloutTypes aliasLabel="alias" />
-          </>
-        ),
-      },
-      {
-        id: "tablas",
-        title: "Tablas",
-        body: (
-          <>
-            <p>
-              Los campos con Markdown aceptan tablas. La segunda fila separa el
-              encabezado del cuerpo:
-            </p>
-            <Code>{ES_TABLE}</Code>
-            <p>Se ve así:</p>
+            <p>Las tablas se escriben con barras verticales:</p>
             <MarkdownText text={ES_TABLE} />
           </>
         ),
@@ -177,8 +150,8 @@ export const herramientas: BilingualPage = {
     ],
   },
   en: {
-    id: "tools",
-    title: "Tools",
+    id: "write",
+    title: "Writing and search",
     summary: "Search, images and text formatting.",
     sections: [
       {
@@ -187,15 +160,15 @@ export const herramientas: BilingualPage = {
         body: (
           <>
             <p>
-              The magnifier in the sidebar opens a search across the whole
-              campaign: NPCs, players, locations, factions, arcs, quests,
-              sessions, encounters, lore, secrets, notes, items, currencies and
-              timeline events. From any screen you can also open it with{" "}
-              <kbd>Ctrl</kbd> + <kbd>K</kbd>.
+              The search icon in the sidebar searches the whole campaign: NPCs,
+              players, locations, factions, arcs, quests, sessions, encounters,
+              lore, secrets, notes, items, currencies and timeline events. From
+              any screen, you can also open it with <kbd>Ctrl</kbd> +{" "}
+              <kbd>K</kbd>.
             </p>
             <p>
-              Type, move through the results with the arrow keys and press{" "}
-              <kbd>Enter</kbd> to jump straight to the sheet.
+              Type, move between results with the arrow keys, and confirm with{" "}
+              <kbd>Enter</kbd> to go straight to the sheet.
             </p>
           </>
         ),
@@ -207,30 +180,30 @@ export const herramientas: BilingualPage = {
           <>
             <p>
               NPCs, players, locations, factions, items, arcs, lore and quests
-              support one image. Upload it from the editor with{" "}
-              <em>Upload image</em>: on a new entity it's saved when you create
-              it.
+              can have an image. Upload it from the editor with{" "}
+              <em>Upload image</em>. If the entry is new, the image is saved
+              when you create it.
             </p>
             <ul>
-              <li>PNG and JPEG, up to 5 MiB.</li>
+              <li>PNG and JPEG formats, up to 5 MiB.</li>
               <li>
-                Very large ones are downscaled to 1600 px before uploading.
+                Very large images are scaled down to 1600 px before upload.
               </li>
               <li>
-                Without an image you see the initials in the type's colour.
+                Without an image, the sheet shows initials in its type's color.
               </li>
             </ul>
           </>
         ),
       },
       {
-        id: "markdown",
-        title: "Markdown in five minutes",
+        id: "formatting",
+        title: "Text formatting",
         body: (
           <>
             <p>
-              Markdown is plain text with a few symbols that give it formatting.
-              The ones you'll use most:
+              Fields marked <em>(supports Markdown)</em> accept formatting. Type
+              the symbol and see the result.
             </p>
             <table>
               <thead>
@@ -245,7 +218,7 @@ export const herramientas: BilingualPage = {
                     <code>## Title</code>
                   </td>
                   <td>
-                    <strong>A heading</strong> (more <code>#</code>, smaller)
+                    A heading. More <code>#</code>, smaller.
                   </td>
                 </tr>
                 <tr>
@@ -305,41 +278,15 @@ export const herramientas: BilingualPage = {
               </tbody>
             </table>
             <p>Leave a blank line between paragraphs.</p>
-          </>
-        ),
-      },
-      {
-        id: "formatting",
-        title: "Notices",
-        body: (
-          <>
             <p>
-              Fields that say <em>(supports Markdown)</em> accept formatted
-              text. To highlight something, use an Obsidian-style notice:
+              To highlight something, use an Obsidian-style notice. Write{" "}
+              <code>{"> [!TYPE] Title"}</code> and the text below it, like this:
             </p>
             <Code>{EN_CALLOUT}</Code>
             <Callout kind="note" title="Note">
               An informative note.
             </Callout>
-            <Callout kind="warning" title="Custom title">
-              Something not to forget.
-            </Callout>
-            <p>Available types (same as Obsidian, case-insensitive):</p>
-            <CalloutTypes aliasLabel="aliases" />
-          </>
-        ),
-      },
-      {
-        id: "tables",
-        title: "Tables",
-        body: (
-          <>
-            <p>
-              Markdown fields accept tables. The second row separates the header
-              from the body:
-            </p>
-            <Code>{EN_TABLE}</Code>
-            <p>It looks like this:</p>
+            <p>Tables are written with vertical bars:</p>
             <MarkdownText text={EN_TABLE} />
           </>
         ),

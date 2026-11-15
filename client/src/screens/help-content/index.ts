@@ -1,35 +1,32 @@
 import type { Lang } from "../../lib/i18n";
 import type { HelpPage } from "./shared";
-import { inicio } from "./inicio";
-import { campana } from "./campana";
-import { combate } from "./combate";
-import { herramientas } from "./herramientas";
-import { obsidian } from "./obsidian";
+import { empezar } from "./empezar";
+import { dirigir } from "./dirigir";
+import { armar } from "./armar";
+import { escribir } from "./escribir";
 import { datos } from "./datos";
-import { agentes } from "./agentes";
+import { conectar } from "./conectar";
 import { acerca } from "./acerca";
 
 export type { HelpPage, HelpSection } from "./shared";
 
 export const helpContent: Record<Lang, HelpPage[]> = {
   es: [
-    inicio.es,
-    campana.es,
-    combate.es,
-    herramientas.es,
-    obsidian.es,
+    empezar.es,
+    dirigir.es,
+    armar.es,
+    escribir.es,
     datos.es,
-    agentes.es,
+    conectar.es,
     acerca.es,
   ],
   en: [
-    inicio.en,
-    campana.en,
-    combate.en,
-    herramientas.en,
-    obsidian.en,
+    empezar.en,
+    dirigir.en,
+    armar.en,
+    escribir.en,
     datos.en,
-    agentes.en,
+    conectar.en,
     acerca.en,
   ],
 };
