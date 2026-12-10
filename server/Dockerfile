@@ -9,7 +9,7 @@ RUN go mod download
 COPY . ./
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=$TARGETARCH go build -o server ./cmd/server
 
-FROM alpine:3.24
+FROM alpine:3.25
 
 RUN addgroup -g 1000 -S rolboard && adduser -u 1000 -S rolboard -G rolboard
 
