@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/microcosm-cc/bluemonday v1.0.27
-	github.com/modelcontextprotocol/go-sdk v1.8.0
+	github.com/modelcontextprotocol/go-sdk v1.9.0
 	github.com/wailsapp/wails/v2 v2.17.1
 	github.com/yuin/goldmark v1.8.7
 	golang.org/x/crypto v0.60.0
