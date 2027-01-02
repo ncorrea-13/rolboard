@@ -6,7 +6,7 @@ import { Crack } from "../components/Crack";
 import { useLang, useT } from "../lib/i18n";
 import { openExternal } from "../lib/api";
 import { currentMode } from "../lib/appMode";
-import { helpContent } from "./helpContent";
+import { helpContent } from "./help-content";
 
 const DOCS_URL = "https://github.com/ncorrea-13/rolboard/tree/main/docs";
 
