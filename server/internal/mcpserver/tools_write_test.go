@@ -2,6 +2,7 @@ package mcpserver
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/cookiejar"
 	"strings"
@@ -22,6 +23,19 @@ func structured(t *testing.T, res *mcp.CallToolResult) map[string]any {
 		t.Fatalf("unexpected structured content: %#v", res.StructuredContent)
 	}
 	return m
+}
+
+func integer(t *testing.T, value any) int64 {
+	t.Helper()
+	number, ok := value.(json.Number)
+	if !ok {
+		t.Fatalf("unexpected numeric value type: %T", value)
+	}
+	result, err := number.Int64()
+	if err != nil {
+		t.Fatalf("unexpected integer value %q: %v", number, err)
+	}
+	return result
 }
 
 func errorText(t *testing.T, res *mcp.CallToolResult) string {
@@ -70,7 +84,7 @@ func TestLooseNoteCreateAndPartialUpdate(t *testing.T) {
 	created := structured(t, call(t, s, "create_loose_note", map[string]any{
 		"campaign_id": id, "title": "Idea", "body": "un puente roto", "pending": true,
 	}))
-	noteID := created["id"].(float64)
+	noteID := integer(t, created["id"])
 
 	updated := structured(t, call(t, s, "update_loose_note", map[string]any{"id": noteID, "title": "Idea 2"}))
 	if updated["title"] != "Idea 2" || updated["body"] != "un puente roto" || updated["pending"] != true {
@@ -161,7 +175,7 @@ func TestItemsInventoryAndShop(t *testing.T) {
 		"campaign_id": id, "name": "Espada corta", "category": "arma", "rarity": "común",
 		"prices": []any{map[string]any{"currency_id": currency.ID, "amount": 10}},
 	}))
-	itemID := item["id"].(float64)
+	itemID := integer(t, item["id"])
 	if prices := item["prices"].([]any); len(prices) != 1 {
 		t.Errorf("price not saved: %v", item)
 	}
@@ -177,7 +191,7 @@ func TestItemsInventoryAndShop(t *testing.T) {
 
 	inv := structured(t, call(t, s, "update_inventory_item", map[string]any{"kind": "npc", "owner_id": npc.ID, "item_id": itemID, "quantity": 3, "notes": "oxidada"}))
 	entries := inv["items"].([]any)
-	if len(entries) != 1 || entries[0].(map[string]any)["quantity"] != float64(3) {
+	if len(entries) != 1 || integer(t, entries[0].(map[string]any)["quantity"]) != 3 {
 		t.Errorf("unexpected inventory: %v", inv)
 	}
 	errorText(t, call(t, s, "update_inventory_item", map[string]any{"kind": "npc", "owner_id": npc.ID, "item_id": itemID, "quantity": 0}))
@@ -213,7 +227,14 @@ func call2(t *testing.T, s *mcp.ClientSession, name string, args map[string]any)
 	return structured(t, call(t, s, name, args))
 }
 
-func id(m map[string]any) float64 { return m["id"].(float64) }
+func id(m map[string]any) int64 {
+	number := m["id"].(json.Number)
+	result, err := number.Int64()
+	if err != nil {
+		panic(err)
+	}
+	return result
+}
 
 func TestCreateAndUpdateToolsRoundTrip(t *testing.T) {
 	api, cid := newTestClient(t)
@@ -238,27 +259,27 @@ func TestCreateAndUpdateToolsRoundTrip(t *testing.T) {
 
 	session := call2(t, s, "create_session", with(map[string]any{"session_number": 1, "title": "Inicio", "date": "2026-02-01", "arc_id": id(arc)}))
 	session = call2(t, s, "update_session", map[string]any{"id": id(session), "summary": "pasó algo", "planned": true})
-	if session["summary"] != "pasó algo" || session["title"] != "Inicio" || session["arc_id"] != id(arc) || session["date"] != "2026-02-01" {
+	if session["summary"] != "pasó algo" || session["title"] != "Inicio" || integer(t, session["arc_id"]) != id(arc) || session["date"] != "2026-02-01" {
 		t.Errorf("update_session must keep the other fields: %v", session)
 	}
 
 	loc := call2(t, s, "create_location", with(map[string]any{"name": "Ciudad", "location_type": "city"}))
 	child := call2(t, s, "create_location", with(map[string]any{"name": "Barrio", "location_type": "site", "parent_location_id": id(loc)}))
 	child = call2(t, s, "update_location", map[string]any{"id": id(child), "notes": "ruidoso"})
-	if child["notes"] != "ruidoso" || child["parent_location_id"] != id(loc) {
+	if child["notes"] != "ruidoso" || integer(t, child["parent_location_id"]) != id(loc) {
 		t.Errorf("update_location lost the parent: %v", child)
 	}
 
 	kind := call2(t, s, "list_npc_types", camp)["items"].([]any)[0].(map[string]any)["key"]
 	npc := call2(t, s, "create_npc", with(map[string]any{"name": "Syl", "npc_kind": kind}))
 	npc = call2(t, s, "update_npc", map[string]any{"id": id(npc), "location_id": id(loc), "rol": "guía", "max_hp": 12})
-	if npc["rol"] != "guía" || npc["location_id"] != id(loc) || npc["max_hp"] != float64(12) || npc["name"] != "Syl" || npc["status"] != "vivo" {
+	if npc["rol"] != "guía" || integer(t, npc["location_id"]) != id(loc) || integer(t, npc["max_hp"]) != 12 || npc["name"] != "Syl" || npc["status"] != "vivo" {
 		t.Errorf("update_npc: %v", npc)
 	}
 
 	group := call2(t, s, "create_group", with(map[string]any{"name": "Gremio", "lider_npc_id": id(npc)}))
 	group = call2(t, s, "update_group", map[string]any{"id": id(group), "alineacion": "neutral"})
-	if group["alineacion"] != "neutral" || group["lider_npc_id"] != id(npc) {
+	if group["alineacion"] != "neutral" || integer(t, group["lider_npc_id"]) != id(npc) {
 		t.Errorf("update_group: %v", group)
 	}
 
@@ -267,7 +288,7 @@ func TestCreateAndUpdateToolsRoundTrip(t *testing.T) {
 		t.Errorf("create_secret default status: %v", secret)
 	}
 	secret = call2(t, s, "update_secret", map[string]any{"id": id(secret), "status": "revealed", "revealed_session_id": id(session)})
-	if secret["status"] != "revealed" || secret["npc_id"] != id(npc) || len(secret["known_by_npc_ids"].([]any)) != 1 {
+	if secret["status"] != "revealed" || integer(t, secret["npc_id"]) != id(npc) || len(secret["known_by_npc_ids"].([]any)) != 1 {
 		t.Errorf("update_secret must keep links: %v", secret)
 	}
 
@@ -284,7 +305,7 @@ func TestCreateAndUpdateToolsRoundTrip(t *testing.T) {
 	tlID := timelines[0].(map[string]any)["id"]
 	event := call2(t, s, "create_timeline_event", with(map[string]any{"timeline_id": tlID, "title": "Guerra", "date_label": "Año 1", "arc_id": id(arc)}))
 	event = call2(t, s, "update_timeline_event", map[string]any{"id": id(event), "description": "larga"})
-	if event["description"] != "larga" || event["arc_id"] != id(arc) || event["date_label"] != "Año 1" {
+	if event["description"] != "larga" || integer(t, event["arc_id"]) != id(arc) || event["date_label"] != "Año 1" {
 		t.Errorf("update_timeline_event: %v", event)
 	}
 
@@ -305,7 +326,7 @@ func TestCreateAndUpdateToolsRoundTrip(t *testing.T) {
 
 	lore := call2(t, s, "create_lore", with(map[string]any{"title": "Mito", "arc_id": id(arc)}))
 	lore = call2(t, s, "update_lore", map[string]any{"id": id(lore), "body": "érase una vez"})
-	if lore["body"] != "érase una vez" || lore["arc_id"] != id(arc) {
+	if lore["body"] != "érase una vez" || integer(t, lore["arc_id"]) != id(arc) {
 		t.Errorf("update_lore: %v", lore)
 	}
 
@@ -317,12 +338,12 @@ func TestCreateAndUpdateToolsRoundTrip(t *testing.T) {
 
 	enc := call2(t, s, "create_encounter", with(map[string]any{"name": "Emboscada", "session_id": id(session)}))
 	enc = call2(t, s, "update_encounter", map[string]any{"id": id(enc), "status": "activo", "round": 2})
-	if enc["status"] != "activo" || enc["round"] != float64(2) || enc["session_id"] != id(session) {
+	if enc["status"] != "activo" || integer(t, enc["round"]) != 2 || integer(t, enc["session_id"]) != id(session) {
 		t.Errorf("update_encounter: %v", enc)
 	}
 	part := call2(t, s, "create_encounter_participant", map[string]any{"encounter_id": id(enc), "npc_id": id(npc), "max_hp": 10, "current_hp": 10})
 	part = call2(t, s, "update_encounter_participant", map[string]any{"encounter_id": id(enc), "id": id(part), "current_hp": 4, "initiative_value": 15})
-	if part["current_hp"] != float64(4) || part["max_hp"] != float64(10) || part["npc_id"] != id(npc) {
+	if integer(t, part["current_hp"]) != 4 || integer(t, part["max_hp"]) != 10 || integer(t, part["npc_id"]) != id(npc) {
 		t.Errorf("update_encounter_participant: %v", part)
 	}
 	errorText(t, call(t, s, "update_encounter_participant", map[string]any{"encounter_id": id(enc), "id": 999999, "current_hp": 1}))

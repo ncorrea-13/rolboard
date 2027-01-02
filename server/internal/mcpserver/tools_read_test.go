@@ -45,7 +45,7 @@ func TestListCampaigns(t *testing.T) {
 		t.Fatalf("tool error: %+v", res.Content)
 	}
 	items := res.StructuredContent.(map[string]any)["items"].([]any)
-	if len(items) != 1 || int64(items[0].(map[string]any)["id"].(float64)) != id {
+	if len(items) != 1 || integer(t, items[0].(map[string]any)["id"]) != id {
 		t.Errorf("unexpected campaigns: %v", items)
 	}
 }
@@ -228,7 +228,7 @@ func TestConnectionStaysInItsCampaign(t *testing.T) {
 	s := connect(t, api)
 
 	items := structured(t, call(t, s, "list_campaigns", map[string]any{}))["items"].([]any)
-	if len(items) != 1 || int64(items[0].(map[string]any)["id"].(float64)) != id {
+	if len(items) != 1 || integer(t, items[0].(map[string]any)["id"]) != id {
 		t.Errorf("the connection should only see its own campaign: %v", items)
 	}
 	for _, tool := range []string{"list_npcs", "list_items", "search"} {
